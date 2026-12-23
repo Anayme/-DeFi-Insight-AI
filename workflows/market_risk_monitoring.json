@@ -1,0 +1,188 @@
+{
+  "name": "DeFi Insight AI - Market Risk Monitoring",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3650cd5b-5477-4907-ac43-b22ebfd37b52",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8000/risk",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "08186223-e20a-411e-ae1c-668fa8a5b6ca",
+      "name": "Get Market Risk"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "66da5ef3-b85e-452f-945f-615df2756200",
+              "leftValue": "={{ $json.risk_level === \"High\" || $json.is_anomaly === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "554ce986-6e3b-4453-85a4-a9b0e9031deb",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8000/alerts?limit=1000",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "43e12a0c-20ff-4cf2-ae16-342a7e08b3a5",
+      "name": "Get Existing Alerts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const risk = $(\"Get Market Risk\").first().json;\n\nconst alerts = $input.all().flatMap(item => {\n    if (Array.isArray(item.json)) {\n        return item.json;\n    }\n\n    if (Array.isArray(item.json.value)) {\n        return item.json.value;\n    }\n\n    return [item.json];\n});\n\nconst alertType = risk.is_anomaly\n    ? \"MARKET_ANOMALY\"\n    : \"HIGH_MARKET_RISK\";\n\nconst reference = `[${risk.pool} | ${risk.date}]`;\n\nconst duplicate = alerts.some(alert =>\n    alert.alert_type === alertType &&\n    String(alert.message || \"\").includes(reference)\n);\n\nif (duplicate) {\n    return [];\n}\n\nreturn [{\n    json: {\n        alert_type: alertType,\n\n        message:\n            reference +\n            \" Risk level: \" + risk.risk_level +\n            \" | Risk score: \" + risk.risk_score +\n            \" | Volatility: \" +\n            Number(risk.volatility).toFixed(2) + \"%\" +\n            \" | Anomaly: \" + risk.is_anomaly +\n            \" | Signal: \" + risk.signal\n    }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "a60f83ca-8dfd-45ff-be06-6b132477f07d",
+      "name": "Check Duplicate Alert"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/alerts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n    alert_type: $json.alert_type,\n    message: $json.message\n}) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "148b56b4-bba3-4cf2-87c3-2299a35dc69d",
+      "name": "Create Risk Alert"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Market Risk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Market Risk": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get Existing Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Existing Alerts": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate Alert": {
+      "main": [
+        [
+          {
+            "node": "Create Risk Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "d0038cc2-4914-4356-8119-0ee3535f785a",
+  "meta": {
+    "instanceId": "438805290b255014a1379f9af87a19050e67524244df741d5050731c1e2eaa6e"
+  },
+  "nodeGroups": [],
+  "id": "QW0rzDLfIjlSiBwK",
+  "tags": []
+}

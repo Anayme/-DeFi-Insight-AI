@@ -1,0 +1,67 @@
+{
+  "name": "DeFi Insight AI - Personalized Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "triggerAtMinute": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "83a0724d-2009-4ab9-97a7-312f2eef0e8d",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/alert-rules/evaluate",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ad44b86e-e4e1-4b39-ad16-8f2678ada031",
+      "name": "Evaluate Personalized Rules"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Personalized Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "21dcb8b8-8e8a-44ca-9d9c-8c6a160d31d9",
+  "meta": {
+    "instanceId": "438805290b255014a1379f9af87a19050e67524244df741d5050731c1e2eaa6e"
+  },
+  "nodeGroups": [],
+  "id": "a2ClzHrq38Cgghxq",
+  "tags": []
+}

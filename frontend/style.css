@@ -1,0 +1,350 @@
+
+/* ==============================
+   DEFI INSIGHT AI DESIGN SYSTEM
+   ============================== */
+
+:root {
+    --background: #080B12;
+    --surface: #101620;
+    --surface-hover: #17212F;
+    --border: #222D3D;
+    --primary: #43E7B0;
+    --text: #E8EDF5;
+    --muted: #8290A5;
+    --danger: #F87185;
+    --warning: #FBBF24;
+}
+
+/* Hide native Streamlit branding */
+
+#MainMenu {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+[data-testid="stHeaderActionElements"],
+.stDeployButton {
+    display: none !important;
+}
+
+[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 0px;
+}
+
+/* Global layout */
+
+.stApp {
+    background: var(--background);
+}
+
+.block-container {
+    max-width: 1800px;
+    padding: 2rem 2.5rem 3rem;
+}
+
+[data-testid="stSidebar"] {
+    background: #0C111A;
+    border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebarContent"] {
+    padding-top: 1.5rem;
+}
+
+h1, h2, h3 {
+    color: var(--text);
+    letter-spacing: -0.035em;
+    font-weight: 650;
+}
+
+h1 {
+    font-size: 2.3rem !important;
+}
+
+h2 {
+    font-size: 1.35rem !important;
+}
+
+/* Branding */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #12382E;
+    color: var(--primary);
+    border: 1px solid #205743;
+}
+
+.brand-name {
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    color: #F5F7FA;
+}
+
+.brand-subtitle {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+}
+
+/* Page header */
+
+.page-header {
+    margin-bottom: 26px;
+}
+
+.page-eyebrow {
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.page-title {
+    color: #F5F7FA;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 1.2;
+}
+
+.page-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+/* Custom KPI cards */
+
+.kpi-card {
+    background: linear-gradient(
+        145deg, #141D2A, #0E141E
+    );
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    min-height: 145px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+}
+
+.kpi-card:hover {
+    border-color: #3C7866;
+}
+
+.kpi-card::after {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    right: -45px;
+    top: -45px;
+    border-radius: 50%;
+    background: rgba(67, 231, 176, 0.04);
+}
+
+.kpi-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.kpi-value {
+    color: #F1F5F9;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin: 12px 0 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-detail {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Native metrics on other pages */
+
+[data-testid="stMetric"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 115px;
+}
+
+[data-testid="stMetricValue"] {
+    font-size: 27px;
+    font-weight: 650;
+    letter-spacing: -1px;
+}
+
+/* Status indicators */
+
+.status-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #AAB6C8;
+    font-size: 12px;
+    margin: 13px 0;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 9px #43E7B055;
+}
+
+.status-dot.offline {
+    background: var(--danger);
+}
+
+/* Custom data panels */
+
+.terminal-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.panel-heading {
+    color: #E8EDF5;
+    font-size: 15px;
+    font-weight: 650;
+    margin-bottom: 16px;
+}
+
+/* Watchlist */
+
+.asset-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px 0;
+    border-bottom: 1px solid #202A38;
+}
+
+.asset-row:last-child {
+    border-bottom: none;
+}
+
+.asset-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #202B3C;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.asset-info {
+    flex: 1;
+}
+
+.asset-symbol {
+    font-size: 13px;
+    font-weight: 650;
+    color: #E8EDF5;
+}
+
+.asset-name {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.asset-price {
+    font-size: 14px;
+    font-weight: 600;
+    color: #F1F5F9;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Forecast information */
+
+.forecast-strip {
+    border-left: 3px solid var(--primary);
+    background: #101C23;
+    border-radius: 6px;
+    padding: 13px 18px;
+    color: #B5C6D5;
+    font-size: 12px;
+    margin: 20px 0;
+}
+
+/* Buttons and inputs */
+
+.stButton > button,
+.stDownloadButton > button {
+    background: #141E2B;
+    color: var(--text);
+    border: 1px solid #2B384A;
+    border-radius: 9px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: #172B28;
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+[data-testid="stAlert"] {
+    border-radius: 8px;
+}
+
+[data-testid="stExpander"] {
+    background: var(--surface);
+    border-radius: 10px;
+}
+
+/* Custom footer */
+
+.terminal-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    color: #627086;
+    font-size: 10px;
+    letter-spacing: 1px;
+}

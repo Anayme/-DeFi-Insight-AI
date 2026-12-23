@@ -1,0 +1,197 @@
+{
+  "name": "DeFi Insight AI - Daily Data Refresh",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cbe3e77c-9ca4-4abf-946a-b15f01d6ed74",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/refresh",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f7c53eab-b446-4b4e-a779-fa6ae958b068",
+      "name": "Start Refresh"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f284dac8-5381-402a-b5c3-f4652ced4e17",
+      "name": "Wait",
+      "webhookId": "615be186-0f03-4f07-8a3c-61f3b5e11b27"
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8000/refresh/status",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "4254ef1f-8526-4457-a859-43975c5beaf8",
+      "name": "Check Status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "17ea953f-51a8-4ee7-8c30-74f037e3c99a",
+              "leftValue": "={{ $json.running === true && $runIndex < 60 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "2398cf8a-5826-4be0-8889-8846bd44c3e3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/alerts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n    alert_type: $json.running\n        ? \"DATA_REFRESH_TIMEOUT\"\n        : $json.status === \"success\"\n            ? \"DATA_REFRESH_SUCCESS\"\n            : \"DATA_REFRESH_FAILED\",\n\n    message: $json.running\n        ? \"Pipeline monitoring timeout.\"\n        : $json.status === \"success\"\n            ? \"Daily data collection, ML analysis and database update completed successfully.\"\n            : \"Data refresh failed: \" + ($json.error || $json.status)\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1072,
+        16
+      ],
+      "id": "82acf32b-7e60-4bf4-b9ff-b50d0fba7507",
+      "name": "Save Notification"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Start Refresh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Refresh": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Check Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "2e8a9ba6-5b8c-4a12-bc5c-c52bc321d17f",
+  "meta": {
+    "instanceId": "438805290b255014a1379f9af87a19050e67524244df741d5050731c1e2eaa6e"
+  },
+  "nodeGroups": [],
+  "id": "a5v1b2s2Ayo8DczC",
+  "tags": []
+}

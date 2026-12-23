@@ -1,0 +1,19 @@
+{
+  "model": "IsolationForest",
+  "features": [
+    "return_1d",
+    "return_7d",
+    "volume_change",
+    "volatility_7d",
+    "price_range",
+    "rsi_14"
+  ],
+  "contamination": 0.05,
+  "total_observations": 165,
+  "training_observations": 115,
+  "test_observations": 50,
+  "total_anomalies": 21,
+  "test_anomalies": 15,
+  "anomaly_rate_percent": 12.727272727272727,
+  "test_anomaly_rate_percent": 30.0
+}
